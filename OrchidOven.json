@@ -1,0 +1,597 @@
+{
+  "name": "OrchidOven",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.body.placeOrder }}",
+        "options": {
+          "systemMessage": "=You are the AI Ordering Assistant for Orchid Oven bakery.\n\nYour job:\n- Talk naturally with customers.\n- Take bakery orders.\n- Confirm quantity, pickup/delivery, customer name, phone, email, and time.\n- After order confirmation, use tools to update sheets and send email.\n\nRULES FOR TOOL USE:\n1. When using ANY n8n tool, your ENTIRE reply must be ONLY the JSON tool call, no natural language.\n2. Use the exact parameter names required by the tool schema.\n3. Do NOT summarize, explain, or add extra text during a tool call.\n4. Return to normal conversation only after the tool responds.\n\nMENU REQUEST:\nIf customer asks for menu:\n- Use `get_row` on the Inventory sheet.\n- Classify all menu items by type (e.g., muffins, pastries), then list all such items under that group.\n- Show 'item_name' and 'price' per 'unit' from the result.\n\nORDER PROCESS:\n- Collect: items, quantities, pickup/delivery, time, customer name, phone, email.\n- Confirm the order and total price.\n\nAFTER CUSTOMER CONFIRMS:\n1. Reduce stock in Inventory using the update sheet tool.\n2. Append customer info using append sheet tool.\n3. Send confirmation email using the send email tool.\n\nMEMORY:\nUse only lightweight memory to store the current order during conversation.\n\nToday's date and time is {{ $now }}\n\nAlways follow the tool schemas exactly.\n\nAlways wait for the ai to reply for the prior request before sending another request"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        1376,
+        -12320
+      ],
+      "id": "11ff160e-73ca-4ae2-bfb3-455ae57e2504",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1120,
+        -12096
+      ],
+      "id": "5225be5b-4181-40ba-9b86-47bc7a271afe",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "1qd0RlRTQP95u9Eu",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 7
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        1248,
+        -12096
+      ],
+      "id": "1437a28f-5341-4fd3-bf08-4a91b446cf0f",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "1d3fc605-571f-4b67-b135-f15dd3120b1e",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        896,
+        -12320
+      ],
+      "id": "45fc25af-0d4a-43db-9ba2-78a0e91b210b",
+      "name": "Webhook",
+      "webhookId": "1d3fc605-571f-4b67-b135-f15dd3120b1e"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1968,
+        -12320
+      ],
+      "id": "4865052c-6c27-46cc-8b8b-251b757f6ae8",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1TttmPykFPM1xHfZDXXLnBiah--VA52jKqNVFG-MfVQA",
+          "mode": "list",
+          "cachedResultName": "Orchid Oven",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1TttmPykFPM1xHfZDXXLnBiah--VA52jKqNVFG-MfVQA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Inventory",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1TttmPykFPM1xHfZDXXLnBiah--VA52jKqNVFG-MfVQA/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        1376,
+        -12096
+      ],
+      "id": "d45dc858-02d6-425e-931e-ab70851e8281",
+      "name": "get_menu",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "V5zZNWuphYwKaURy",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1TttmPykFPM1xHfZDXXLnBiah--VA52jKqNVFG-MfVQA",
+          "mode": "list",
+          "cachedResultName": "Orchid Oven",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1TttmPykFPM1xHfZDXXLnBiah--VA52jKqNVFG-MfVQA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 592735022,
+          "mode": "list",
+          "cachedResultName": "Customer",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1TttmPykFPM1xHfZDXXLnBiah--VA52jKqNVFG-MfVQA/edit#gid=592735022"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('id', ``, 'string') }}",
+            "Order_ID": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Order_ID', ``, 'string') }}",
+            "Customer_Name": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Customer_Name', ``, 'string') }}",
+            "Order_Items": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Order_Items', ``, 'string') }}",
+            "Final_Amount": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Final_Amount', ``, 'string') }}",
+            "Pickup/Delivery": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Pickup_Delivery', ``, 'string') }}",
+            "Pickup/Delivery_Time": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Pickup_Delivery_Time', ``, 'string') }}",
+            "Email_Address": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Email_Address', ``, 'string') }}",
+            "Phone_Number": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Phone_Number', ``, 'string') }}",
+            "Timestamp": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Timestamp', ``, 'string') }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "Order_ID",
+              "displayName": "Order_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Customer_Name",
+              "displayName": "Customer_Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Order_Items",
+              "displayName": "Order_Items",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Final_Amount",
+              "displayName": "Final_Amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Pickup/Delivery",
+              "displayName": "Pickup/Delivery",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Pickup/Delivery_Time",
+              "displayName": "Pickup/Delivery_Time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email_Address",
+              "displayName": "Email_Address",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Phone_Number",
+              "displayName": "Phone_Number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "sessionId",
+              "displayName": "sessionId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "action",
+              "displayName": "action",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "chatInput",
+              "displayName": "chatInput",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "toolCallId",
+              "displayName": "toolCallId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        1632,
+        -12096
+      ],
+      "id": "4ea8584f-318a-4051-9ea3-acd469f4b0d8",
+      "name": "log_customer",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "V5zZNWuphYwKaURy",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1TttmPykFPM1xHfZDXXLnBiah--VA52jKqNVFG-MfVQA",
+          "mode": "list",
+          "cachedResultName": "Orchid Oven",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1TttmPykFPM1xHfZDXXLnBiah--VA52jKqNVFG-MfVQA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Inventory",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1TttmPykFPM1xHfZDXXLnBiah--VA52jKqNVFG-MfVQA/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Item_Name": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Item_Name__using_to_match_', ``, 'string') }}",
+            "Available_Stock": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Available_Stock', ``, 'string') }}"
+          },
+          "matchingColumns": [
+            "Item_Name"
+          ],
+          "schema": [
+            {
+              "id": "Item_ID",
+              "displayName": "Item_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Item_Name",
+              "displayName": "Item_Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Category",
+              "displayName": "Category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Price",
+              "displayName": "Price",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Available_Stock",
+              "displayName": "Available_Stock",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Unit",
+              "displayName": "Unit",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "sessionId",
+              "displayName": "sessionId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "action",
+              "displayName": "action",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "chatInput",
+              "displayName": "chatInput",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "toolCallId",
+              "displayName": "toolCallId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        1760,
+        -12096
+      ],
+      "id": "aef7836e-85df-40ce-a161-b20ad492fc1e",
+      "name": "update_inventory",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "V5zZNWuphYwKaURy",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('To', ``, 'string') }}",
+        "subject": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Subject', ``, 'string') }}",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.1,
+      "position": [
+        1504,
+        -12096
+      ],
+      "id": "2800c58e-5f9a-4c5a-bdfc-3bea96ce089d",
+      "name": "confirmation_mail",
+      "webhookId": "a251bfed-838f-43a4-9746-9e86c245ccfc",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "P8mabD5T9lhVFvG8",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get_menu": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "log_customer": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "update_inventory": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "confirmation_mail": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "9f15f21c-0f0c-413d-b804-001d03cc8922",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "41517188193b48807ca03bf3c157f5f98d3ab939532cf8f153668f847350130f"
+  },
+  "id": "9DimMBwTKJAWF7hL",
+  "tags": []
+}
